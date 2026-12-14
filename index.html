@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach is watching</title>
-<meta name="claude:search" content="A reaction game where you ride a stationary gym bike by tapping the spacebar while a coach stands watching. When the coach looks at you, pedal hard; when they turn away, stop and rest, or you get a strike. Cartoon gym scene with a turning coach, a sight cone, cadence and energy meters, where pedalling tires you out and resting recovers. Similar to red light, green light.">
+<meta name="claude:search" content="A reaction game where you ride a stationary gym bike by tapping the spacebar while a coach stands watching. When the coach looks at you, pedal hard; when they turn away, stop and rest, or you get a strike. Cartoon gym scene with a turning coach, a sight cone, cadence and patience meters. Similar to red light, green light.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -65,7 +65,6 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <li>Tap <b>Space</b>, the screen or the Pedal button fast to pedal.</li>
 <li>Coach facing you: keep the cadence above the white mark.</li>
 <li>Coach turned away: stop pedalling and rest. She can hear the wheel.</li>
-<li>Pedalling drains your <b>energy</b>, resting refills it. Run out and your legs go weak.</li>
 <li>No <i>mygel</i> (cheating) — sometimes she only pretends to turn.</li>
 </ul>
 <button id="go">Start<kbd>Space</kbd></button>
@@ -74,7 +73,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </div>
 <div class="row">
 <div class="box wide"><span>Cadence</span><div class="bar" id="cad"><i></i><em style="left:15%"></em><em style="left:42%"></em></div></div>
-<div class="box"><span>Energy</span><div class="bar" id="pat"><i></i></div></div>
+<div class="box"><span>Coach's patience</span><div class="bar" id="pat"><i></i></div></div>
 <div class="box"><span>Score</span><b id="sc">0</b></div>
 <div class="box"><span>Strikes · Best <span id="bs" style="display:inline">0</span></span><b id="st" class="st">○○○</b></div>
 </div>
@@ -92,7 +91,7 @@ const ov=$('ov'),card=$('card'),chip=$('chip'),cadI=$('cad').firstElementChild,p
 let best=0;try{best=+localStorage.getItem('coachBikeBest')||0}catch(e){}
 $('bs').textContent=best;
 
-const G={mode:'menu',c:0,ang:0,heat:0,score:0,strikes:0,pat:1,en:1,t:0,imm:0,ph:{k:'watch',t:0,dur:9},face:-1,bubble:null,flash:0,cd:0,bad:false,overAt:0,drops:[]};
+const G={mode:'menu',c:0,ang:0,heat:0,score:0,strikes:0,pat:1,t:0,imm:0,ph:{k:'watch',t:0,dur:9},face:-1,bubble:null,flash:0,cd:0,bad:false,overAt:0,drops:[]};
 const TOUCH=matchMedia('(pointer:coarse)').matches,ADD=TOUCH?.2:.155,PAT=TOUCH?1.05:.8,GRACE=TOUCH?.55:.4;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
@@ -121,7 +120,7 @@ if(k==='watch')setPh('toAway',.36-.13*d);
 else if(k==='toAway'){const dur=rnd(1.5,3.6)*(1-.38*d);setPh('away',dur);if(dur>1.7&&Math.random()<.2+.38*d)G.ph.fake=rnd(.8,dur-.8)}
 else if(k==='away')setPh('toWatch',.38-.13*d);
 else setPh('watch',rnd(2.1,4.3)*(1-.38*d))}
-function start(){ac();Object.assign(G,{mode:'count',cd:3,score:0,strikes:0,pat:1,en:1,t:0,imm:0,face:-1,bubble:null,flash:0});setPh('watch',9);ov.hidden=true;beep(520,.12)}
+function start(){ac();Object.assign(G,{mode:'count',cd:3,score:0,strikes:0,pat:1,t:0,imm:0,face:-1,bubble:null,flash:0});setPh('watch',9);ov.hidden=true;beep(520,.12)}
 function strike(msg){G.strikes++;G.pat=1;G.imm=1.3;G.flash=1;say(msg,1.6);whistle();if(G.strikes>=3)end()}
 function end(){G.mode='over';G.overAt=performance.now();const s=Math.floor(G.score),nb=s>best;if(nb){best=s;try{localStorage.setItem('coachBikeBest',s)}catch(e){}}
 $('bs').textContent=best;
@@ -130,7 +129,7 @@ $('go').onclick=start;setTimeout(()=>{ov.hidden=false},900)}
 function pedal(){ac();
 if(G.mode==='menu'){start();return}
 if(G.mode==='over'){if(performance.now()-G.overAt>1400)start();return}
-G.c=Math.min(1,G.c+ADD*(G.en<.2?Math.max(.25,G.en/.2):1));tick()}
+G.c=Math.min(1,G.c+ADD);tick()}
 
 addEventListener('keydown',e=>{if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)pedal()}});
 $('pedal').addEventListener('pointerdown',e=>{e.preventDefault();pedal()});
@@ -142,8 +141,6 @@ function update(dt){
 G.c*=Math.exp(-1.95*dt);
 G.ang+=G.c*4*Math.PI*dt;
 G.heat+=(G.c-G.heat)*Math.min(1,dt*1.2);
-if(G.mode==='play'){if(G.c>.15)G.en=Math.max(0,G.en-G.c*.22*dt);else G.en=Math.min(1,G.en+.17*dt)}else if(G.mode==='count')G.en=Math.min(1,G.en+.17*dt);
-if(G.mode==='play'&&G.en<.02&&!G.bubble&&!G.tiredSaid){G.tiredSaid=1;say('Slut på krafter?',1)}if(G.en>.3)G.tiredSaid=0;
 G.flash=Math.max(0,G.flash-dt*1.6);
 if(G.bubble){G.bubble.t-=dt;if(G.bubble.t<=0)G.bubble=null}
 if(G.heat>.5&&Math.random()<dt*G.heat*4)G.drops.push({x:rnd(-14,14),y:-6,vx:rnd(-30,30),vy:rnd(-60,-20),l:1});
@@ -226,7 +223,7 @@ ctx.fillStyle='#13235e';rr(188,226,30,20,4);ctx.fillStyle='#3ccf91';ctx.fillRect
 /* body */
 const sx=278,sy=198+bob,hdx=262,hdy=166+bob;
 line([hx,hy,sx,sy],36,'#ffd23f');
-circ(hdx,hdy,23,mix('#e3ad86','#f0605a',Math.min(1,Math.max(G.heat*1.1,(1-G.en)*.9))));
+circ(hdx,hdy,23,mix('#e3ad86','#f0605a',Math.min(1,G.heat*1.1)));
 ctx.fillStyle='#3a2416';ctx.beginPath();ctx.arc(hdx+3,hdy-3,23,-Math.PI*.15,Math.PI*.95,true);ctx.fill();
 ctx.fillStyle='#ff6a2b';ctx.save();ctx.translate(hdx,hdy);ctx.rotate(-.12);ctx.fillRect(-24,-12,48,8);ctx.restore();
 circ(hdx-11,hdy-1,3.2,'#111');
@@ -297,8 +294,8 @@ let lastHud='';
 function hud(){
 cadI.style.width=(G.c*100).toFixed(1)+'%';
 cadI.style.background=G.bad?'var(--bad)':'var(--sun)';
-patI.style.width=(G.en*100).toFixed(1)+'%';
-patI.style.background=G.en<.2?'var(--bad)':G.en<.45?'var(--sun)':'#3ccf91';
+patI.style.width=(G.pat*100).toFixed(1)+'%';
+patI.style.background=G.pat<.35?'var(--bad)':'#3ccf91';
 const k=G.ph.k;let txt='',cls='';
 if(G.mode==='count')txt='Get ready';
 else if(G.mode==='play'){if(k==='watch'){txt='Watching — pedal!';cls='watch'}else if(k==='away'){txt='Looking away — rest';cls='rest'}else if(k==='toWatch'){txt='Turning around…';cls='watch'}else txt='Turning away…'}
