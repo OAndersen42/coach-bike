@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach is watching</title>
-<meta name="claude:search" content="A reaction game where you ride a stationary gym bike by tapping the spacebar while a coach stands watching. When the coach looks at you, pedal hard; when they turn away, stop and rest, or you get a strike. Cartoon indoor cycling training room scene with a turning coach, a sight cone, cadence and patience meters. Similar to red light, green light.">
+<meta name="claude:search" content="A reaction game where you ride a stationary gym bike by tapping the spacebar while a coach stands watching. When the coach looks at you, pedal hard; when they turn away, stop and rest, or you get a strike. Cartoon indoor cycling training room scene with a rider in a blue, white and red club jersey with a turning coach, a sight cone, cadence and patience meters. Similar to red light, green light.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -235,6 +235,7 @@ function room(){
 if(!bg||bgS!==S){bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const old=ctx;ctx=bg.getContext('2d');ctx.setTransform(S,0,0,S,0,0);staticRoom();ctx=old;bgS=S}
 ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);ctx.setTransform(S,0,0,S,0,0);
 soft(426,486,170,16,.32);soft(745,500,62,10,.35)}
+function poly(pts,c){ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
 function soft(x,y,rx,ry,al){ctx.save();ctx.translate(x,y);ctx.scale(1,ry/rx);const g=ctx.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'rgba(0,0,0,'+al+')');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,7);ctx.fill();ctx.restore()}
 
 function knee(hx,hy,fx,fy){const L=72,dx=fx-hx,dy=fy-hy,d=Math.min(Math.hypot(dx,dy),2*L-.5),a=Math.acos(d/(2*L)),b=Math.atan2(dy,dx)+a;return[hx+L*Math.cos(b),hy+L*Math.sin(b)]}
@@ -275,17 +276,26 @@ ctx.fillStyle='#5b6068';ctx.fillRect(196,330,46,4);circ(250,392,15,'#202328');ci
 g=ctx.createLinearGradient(0,280,0,292);g.addColorStop(0,'#3a3d44');g.addColorStop(1,'#111');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(322,284);ctx.quadraticCurveTo(350,278,384,284);ctx.lineTo(380,292);ctx.lineTo(326,292);ctx.closePath();ctx.fill();
 line([201,256,178,250],8,bk);ctx.strokeStyle=bk;ctx.lineWidth=7;ctx.beginPath();ctx.arc(174,264,14,-Math.PI/2,Math.PI/2,true);ctx.stroke();
 ctx.fillStyle='#2b2e34';rr(193,234,26,16,3);ctx.fillStyle='#0d1a12';ctx.fillRect(196,237,20,10);ctx.fillStyle='#3ccf91';ctx.fillRect(197,240,18*G.c,4);
-/* torso: jersey */
-g=ctx.createLinearGradient(sx+10,sy-16,306,262);g.addColorStop(0,'#3270d8');g.addColorStop(1,'#14347a');ctx.fillStyle=g;
-ctx.beginPath();ctx.moveTo(hx+16,hy+6);ctx.quadraticCurveTo(hx+14,hy-50,sx+10,sy-16);ctx.quadraticCurveTo(sx-6,sy-22,sx-16,sy-4);ctx.quadraticCurveTo(306,258,hx-12,hy+16);ctx.closePath();ctx.fill();
-ctx.strokeStyle='#f3c623';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(hx+4,hy-2);ctx.quadraticCurveTo(320,228,sx+2,sy-2);ctx.stroke();
+/* torso: Kvänums IF club jersey */
+ctx.save();ctx.beginPath();ctx.moveTo(hx+16,hy+6);ctx.quadraticCurveTo(hx+14,hy-50,sx+10,sy-16);ctx.quadraticCurveTo(sx-6,sy-22,sx-16,sy-4);ctx.quadraticCurveTo(306,258,hx-12,hy+16);ctx.closePath();ctx.clip();
+const TL=Math.hypot(sx-hx,sy-hy),an=Math.atan2(sy-hy,sx-hx);
+ctx.translate(hx,hy);ctx.rotate(an);
+ctx.fillStyle='#f6f6f4';ctx.fillRect(-40,-60,TL+80,120);
+poly([[-40,-60],[.2*TL,-60],[.34*TL,60],[-40,60]],'#d6262e');
+poly([[.27*TL,-60],[.31*TL,-60],[.45*TL,60],[.41*TL,60]],'#d6262e');
+poly([[.68*TL,-60],[TL+40,-60],[TL+40,60],[.8*TL,60]],'#1f4fb8');
+ctx.rotate(-an);ctx.translate(-hx,-hy);
+g=ctx.createLinearGradient(sx+10,sy-16,306,262);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(0,0,0,.34)');ctx.fillStyle=g;ctx.fillRect(240,150,140,160);
+const tx=hx+(sx-hx)*.53,ty=hy+(sy-hy)*.53;ctx.translate(tx,ty);ctx.scale(-1,1);ctx.rotate(Math.atan2(sy-hy,-(sx-hx)));
+ctx.fillStyle='#1a2f7a';ctx.font='800 9px Archivo, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('KVÄNUM',0,1);
+ctx.restore();
 /* neck and head */
 limb(sx-8,sy-8,hdx+6,hdy+12,12,11,mix(sk,'#000000',.12));
 ctx.fillStyle=sk;ctx.beginPath();ctx.ellipse(hdx+2,hdy,17,19,0,0,7);ctx.fill();
 ctx.beginPath();ctx.moveTo(hdx-12,hdy-10);ctx.lineTo(hdx-20,hdy+3);ctx.lineTo(hdx-15,hdy+5);ctx.lineTo(hdx-16,hdy+11);ctx.quadraticCurveTo(hdx-12,hdy+20,hdx-2,hdy+18);ctx.lineTo(hdx+8,hdy+10);ctx.closePath();ctx.fill();
 ctx.fillStyle='#3a2416';ctx.beginPath();ctx.arc(hdx+2,hdy,19.5,-Math.PI*.85,Math.PI*.3);ctx.closePath();ctx.fill();
 ctx.fillStyle=mix(sk,'#000000',.15);ctx.beginPath();ctx.ellipse(hdx+5,hdy+3,4,6,0,0,7);ctx.fill();
-ctx.fillStyle='#f3c623';ctx.save();ctx.translate(hdx,hdy);ctx.rotate(-.18);ctx.fillRect(-20,-12,40,6);ctx.restore();
+ctx.fillStyle='#d6262e';ctx.save();ctx.translate(hdx,hdy);ctx.rotate(-.18);ctx.fillRect(-20,-12,40,6);ctx.restore();
 ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hdx-11,hdy-1,3.6,2.2,0,0,7);ctx.fill();circ(hdx-12.5,hdy-1,1.8,'#2a1a10');
 line([hdx-16,hdy-6,hdx-7,hdy-7+(G.heat>.6?2:0)],2,'#3a2416');
 if(G.heat>.45){ctx.fillStyle='#6a2424';ctx.beginPath();ctx.ellipse(hdx-14,hdy+12,2.5+G.heat*1.5,2+G.heat*2,0,0,7);ctx.fill()}else line([hdx-16,hdy+12,hdx-10,hdy+13],2,'#8a3a3a');
@@ -298,7 +308,7 @@ line([cx,cy,f1[0],f1[1]],7,'#b9bdc3');circ(cx,cy,5,'#2b2e34');ctx.fillStyle='#22
 const hi=mix(sk,'#ffffff',.3);
 limb(sx-2,sy+4,ex,ey,14,11,sk,hi);limb(ex,ey,186,250,11,8,sk,hi);
 ctx.fillStyle=mix(sk,'#000000',.1);ctx.beginPath();ctx.ellipse(183,251,7,5,-.3,0,7);ctx.fill();
-limb(sx-2,sy+4,sx+(ex-sx)*.42,sy+4+(ey-sy-4)*.42,18,15,'#2459bd','#3a78e0');
+limb(sx-2,sy+4,sx+(ex-sx)*.42,sy+4+(ey-sy-4)*.42,18,15,'#1f4fb8','#3b6fd6');
 ctx.restore()}
 
 function coach(){
