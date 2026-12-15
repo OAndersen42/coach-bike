@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach is watching</title>
-<meta name="claude:search" content="A reaction game where you ride a stationary gym bike by tapping the spacebar while a coach stands watching. When the coach looks at you, pedal hard; when they turn away, stop and rest, or you get a strike. 3D indoor cycling training room scene with a fixed camera with a rider in a blue, white and red club jersey with a turning coach, a sight cone, cadence and patience meters. Similar to red light, green light.">
+<meta name="claude:search" content="A reaction game where you ride a stationary gym bike by tapping the spacebar while a coach stands watching. When the coach looks at you, pedal hard; when they turn away, stop and rest, or you get a strike. 3D indoor cycling training room scene with a fixed camera with a rider in a blue, white and red club jersey with a turning coach, a sight cone, cadence and patience meters. Three levels with coaches Hanna, Alex and the final boss Lawa. Similar to red light, green light.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -28,6 +28,10 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:manipulation}
 #chip.watch{background:var(--acc)}
 #chip.rest{background:#2b7a5c}
 #chip:empty{display:none}
+#lvl{position:absolute;right:12px;top:12px;padding:6px 14px;border-radius:99px;font:400 15px/1.3 "Archivo Black",sans-serif;background:var(--deep);color:#fff}#lvl:empty{display:none}
+.card .lv{margin:0 0 4px;color:var(--sun);font:400 14px/1.3 "Archivo Black",sans-serif}.card .tag{color:var(--soft);margin:0 0 12px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button.alt{background:transparent;border:2px solid var(--soft)}
+@media(max-width:640px){#lvl{font-size:12px;top:8px;right:8px}}
 #ov{position:absolute;inset:0;display:grid;place-items:center;background:#0b1640cc;padding:16px}
 #ov[hidden]{display:none}
 .card{background:var(--bg);border:3px solid var(--sun);border-radius:16px;padding:20px 24px;max-width:440px;text-align:center}
@@ -60,20 +64,21 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <main>
 <header>
 <h1>Coach is watching</h1>
-<p>Pedal when the coach looks at you. Rest when she looks away. Tap the screen or press Space. Three strikes and you're benched.</p>
+<p>Pedal when the coach looks at you. Rest when they look away. Beat three coaches: Hanna, Alex and the final boss Lawa.</p>
 </header>
 <div class="stage">
 <canvas id="cv" aria-label="3D indoor cycling room with a rider on a stationary bike and a coach"></canvas>
 <div id="fl"></div><div id="cd"></div><div id="bub"></div>
-<div id="chip"></div>
+<div id="chip"></div><div id="lvl"></div>
 <div id="ov">
 <div class="card" id="card">
 <h2>Interval day</h2>
 <ul>
 <li>Tap <b>Space</b>, the screen or the Pedal button fast to pedal.</li>
 <li>Coach facing you: keep the cadence above the white mark.</li>
-<li>Coach turned away: stop pedalling and rest. She can hear the wheel.</li>
-<li>No <i>mygel</i> (cheating) — sometimes she only pretends to turn.</li>
+<li>Coach turned away: stop pedalling and rest. They can hear the wheel.</li>
+<li>No <i>mygel</i> (cheating) — sometimes the coach only pretends to turn.</li>
+<li>Three levels: <b>Hanna</b>, <b>Alex</b> and the final boss <b>Lawa</b>. Three strikes on a level and you're benched.</li>
 </ul>
 <button id="go">Start<kbd>Space</kbd></button>
 </div>
@@ -98,10 +103,17 @@ const ov=$('ov'),card=$('card'),chip=$('chip'),cadI=$('cad').firstElementChild,p
 let best=0;try{best=+localStorage.getItem('coachBikeBest')||0}catch(e){}
 $('bs').textContent=best;
 
-const G={mode:'menu',c:0,ang:0,heat:0,score:0,strikes:0,pat:1,t:0,imm:0,ph:{k:'watch',t:0,dur:9},face:-1,bubble:null,flash:0,cd:0,bad:false,overAt:0,drops:[]};
+const G={mode:'menu',lv:0,lt:0,lvScore:0,primary:null,cardAt:0,c:0,ang:0,heat:0,score:0,strikes:0,pat:1,t:0,imm:0,ph:{k:'watch',t:0,dur:9},face:-1,bubble:null,flash:0,cd:0,bad:false,overAt:0,drops:[]};
 const TOUCH=matchMedia('(pointer:coarse)').matches,ADD=TOUCH?.2:.155,PAT=TOUCH?1.05:.8,GRACE=TOUCH?.55:.4;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const LEVELS=[
+{name:'Hanna',dur:40,d0:0,d1:.45,pat:1.15,intro:'Kör!',done:'Bra jobbat!',tag:'The warm-up coach. Fair, but she notices everything.',
+ skin:'#e8b48e',hair:'#d4973f',hairStyle:'pony',cap:'#15245e',jacket:'#f0561a',trim:'#9a3c12',pants:'#1d2b6b'},
+{name:'Alex',dur:50,d0:.35,d1:.8,pat:1,intro:'Nu kör vi!',done:'Snyggt, du klarade mig!',tag:'Turns faster and fakes more often. Keep your eyes on those glasses.',
+ skin:'#c98f6a',hair:'#2b1d14',hairStyle:'short',jacket:'#1f8a9a',trim:'#0f4f59',pants:'#222428',glasses:true},
+{name:'Lawa',dur:60,d0:.75,d1:1.15,pat:.82,intro:'Nu blir det allvar!',done:'Okej… du är bra.',tag:'The final boss. Lightning turns, sneaky fake-outs and almost no patience.',
+ skin:'#a8714f',hair:'#140e0a',hairStyle:'bun',jacket:'#18191c',trim:'#d6262e',pants:'#18191c',shades:true,band:'#d6262e',scale:1.06}];
 const hints=['Trampa!','Snabbare!','Kom igen!','Ingen latmask!'];
 const lazy=['Jag såg det där!','Du ska inte mygla!','Sover du, eller?','Inget mygel här!'];
 const busy=['Jag hör hjulet!','Vila, sa jag!','Mygla inte!','Du ska inte mygla!'];
@@ -121,28 +133,33 @@ g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.con
 /* game flow */
 function say(text,t){G.bubble={text,t}}
 function setPh(k,dur){G.ph={k,t:0,dur,fake:-1}}
-function diff(){return Math.min(1,G.t/75)}
+function diff(){const L=LEVELS[G.lv];return L.d0+(L.d1-L.d0)*Math.min(1,G.lt/L.dur)}
 function nextPhase(){const k=G.ph.k,d=diff();
-if(k==='watch')setPh('toAway',.36-.13*d);
+if(k==='watch')setPh('toAway',Math.max(.18,.36-.13*d));
 else if(k==='toAway'){const dur=rnd(1.5,3.6)*(1-.38*d);setPh('away',dur);if(dur>1.7&&Math.random()<.2+.38*d)G.ph.fake=rnd(.8,dur-.8)}
-else if(k==='away')setPh('toWatch',.38-.13*d);
+else if(k==='away')setPh('toWatch',Math.max(.2,.38-.13*d));
 else setPh('watch',rnd(2.1,4.3)*(1-.38*d))}
-function start(){ac();Object.assign(G,{mode:'count',cd:3,score:0,strikes:0,pat:1,t:0,imm:0,face:-1,bubble:null,flash:0});setPh('watch',9);ov.hidden=true;beep(520,.12)}
+function showCard(html,primary,second){card.innerHTML=html;ov.hidden=false;G.primary=primary;G.cardAt=performance.now();
+const b=$('go');if(b)b.onclick=()=>primary();const b2=$('go2');if(b2)b2.onclick=()=>second()}
+function intro(i){G.lv=i;G.mode='intro';G.face=-1;G.bubble=null;buildCoach(LEVELS[i]);const L=LEVELS[i];
+showCard('<p class="lv">Level '+(i+1)+' of 3'+(i===2?' · Final boss':'')+'</p><h2>'+L.name+'</h2><p class="tag">'+L.tag+'</p><p class="tag">Last '+L.dur+' seconds without 3 strikes.</p><button id="go">Start<kbd>Space</kbd></button>',startLevel)}
+function startLevel(){ac();Object.assign(G,{mode:'count',cd:3,strikes:0,pat:1,lt:0,imm:0,face:-1,bubble:null,flash:0});G.lvScore=G.score;setPh('watch',9);ov.hidden=true;beep(520,.12)}
 function strike(msg){G.strikes++;G.pat=1;G.imm=1.3;G.flash=1;say(msg,1.6);whistle();if(G.strikes>=3)end()}
-function end(){G.mode='over';G.overAt=performance.now();const s=Math.floor(G.score),nb=s>best;if(nb){best=s;try{localStorage.setItem('coachBikeBest',s)}catch(e){}}
-$('bs').textContent=best;
-card.innerHTML='<h2>Benched!</h2><div class="big">'+s+'</div><p style="margin:0 0 16px;color:var(--soft)">'+(nb?'New personal best.':'Best so far: '+best)+' You lasted '+Math.floor(G.t)+' seconds.</p><button id="go">Ride again<kbd>Space</kbd></button>';
-$('go').onclick=start;setTimeout(()=>{ov.hidden=false},900)}
+function saveBest(){const s=Math.floor(G.score),nb=s>best;if(nb){best=s;try{localStorage.setItem('coachBikeBest',s)}catch(e){}}$('bs').textContent=best;return nb}
+function clear(){G.mode='clear';G.face=-1;const L=LEVELS[G.lv],bonus=100*(G.lv+1)+50*(3-G.strikes);G.score+=bonus;say(L.done,2.2);beep(660,.15);setTimeout(()=>beep(880,.3),160);
+if(G.lv===2){G.mode='over';const nb=saveBest();setTimeout(()=>showCard('<p class="lv">All three levels cleared</p><h2>You beat Lawa!</h2><div class="big">'+Math.floor(G.score)+'</div><p class="tag">'+(nb?'New personal best.':'Best so far: '+best+'.')+'</p><button id="go">Ride again<kbd>Space</kbd></button>',()=>{G.score=0;intro(0)}),1400);return}
+setTimeout(()=>showCard('<p class="lv">Level '+(G.lv+1)+' cleared · +'+bonus+' bonus</p><h2>'+L.name+' is impressed</h2><div class="big">'+Math.floor(G.score)+'</div><p class="tag">Next up: <b>'+LEVELS[G.lv+1].name+'</b>'+(G.lv===1?', the final boss':'')+'.</p><button id="go">Next level<kbd>Space</kbd></button>',()=>intro(G.lv+1)),1400)}
+function end(){G.mode='over';const nb=saveBest(),L=LEVELS[G.lv];
+setTimeout(()=>showCard('<p class="lv">Level '+(G.lv+1)+' · '+L.name+'</p><h2>Benched!</h2><div class="big">'+Math.floor(G.score)+'</div><p class="tag">'+(nb?'New personal best. ':'Best so far: '+best+'. ')+'You lasted '+Math.floor(G.lt)+' of '+L.dur+' seconds.</p><div class="btns"><button id="go">Retry '+L.name+'<kbd>Space</kbd></button>'+(G.lv?'<button id="go2" class="alt">Start over</button>':'')+'</div>',()=>{G.score=G.lvScore;intro(G.lv)},()=>{G.score=0;intro(0)}),900)}
 function pedal(){ac();
-if(G.mode==='menu'){start();return}
-if(G.mode==='over'){if(performance.now()-G.overAt>1400)start();return}
-G.c=Math.min(1,G.c+ADD);tick()}
+if(G.mode==='play'||G.mode==='count'){G.c=Math.min(1,G.c+ADD);tick();return}
+if(!ov.hidden&&G.primary&&performance.now()-G.cardAt>700)G.primary()}
 
 addEventListener('keydown',e=>{if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)pedal()}});
 $('pedal').addEventListener('pointerdown',e=>{e.preventDefault();pedal()});
 $('pedal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pedal()}});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(G.mode==='play'||G.mode==='count')pedal()});
-$('go').onclick=start;
+G.primary=()=>intro(0);G.cardAt=0;$('go').onclick=()=>intro(0);
 
 function update(dt){
 G.c*=Math.exp(-1.95*dt);
@@ -155,9 +172,10 @@ for(const d of G.drops){d.vy+=300*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.l-=dt*1.4}
 G.drops=G.drops.filter(d=>d.l>0);
 if(G.mode==='count'){const before=Math.ceil(G.cd);G.cd-=dt;G.face=-1;
 if(Math.ceil(G.cd)!==before&&G.cd>0)beep(520,.12);
-if(G.cd<=0){G.mode='play';setPh('watch',rnd(2.5,4));say('Kör!',.8);beep(880,.25)}return}
+if(G.cd<=0){G.mode='play';setPh('watch',rnd(2.5,4));say(LEVELS[G.lv].intro,1.1);beep(880,.25)}return}
 if(G.mode!=='play'){G.bad=false;return}
-G.t+=dt;G.imm=Math.max(0,G.imm-dt);
+G.t+=dt;G.lt+=dt;G.imm=Math.max(0,G.imm-dt);
+if(G.lt>=LEVELS[G.lv].dur){clear();return}
 G.ph.t+=dt;if(G.ph.t>=G.ph.dur)nextPhase();
 const q=G.ph,k=q.k;
 if(k==='watch')G.face=-1;
@@ -168,7 +186,7 @@ if(k==='watch'&&q.t>GRACE){checking=true;bad=G.c<.42}
 if(k==='away'&&q.t>.82){checking=true;bad=G.c>.15}
 G.bad=checking&&bad&&G.imm<=0;
 if(checking&&G.imm<=0&&G.mode==='play'){
-if(bad){G.pat-=dt/PAT;if(!G.bubble)say(k==='watch'?pick(hints):'Hörru?',.7);if(G.pat<=0)strike(k==='watch'?pick(lazy):pick(busy))}
+if(bad){G.pat-=dt/(PAT*LEVELS[G.lv].pat);if(!G.bubble)say(k==='watch'?pick(hints):'Hörru?',.7);if(G.pat<=0)strike(k==='watch'?pick(lazy):pick(busy))}
 else G.pat=Math.min(1,G.pat+dt*.21)}
 if(k==='watch'&&G.c>=.42)G.score+=G.c*dt*60;
 if(k==='away'&&checking&&!bad)G.score+=dt*20}
@@ -201,7 +219,7 @@ return pick([ax+L1*Math.cos(base+a),ay+L1*Math.sin(base+a)],[ax+L1*Math.cos(base
 /* ---- lights ---- */
 scene.add(new T.HemisphereLight('#ffffff','#8d9096',.55));
 const sun=new T.DirectionalLight('#fff6e8',.75);sun.position.set(1.2,4.6,3.2);sun.target.position.set(.3,0,0);scene.add(sun,sun.target);
-sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-3.5,right:3.5,top:3,bottom:-2,near:.5,far:12});sun.shadow.radius=4;sun.shadow.bias=-.0008;
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-3.5,right:3.5,top:3,bottom:-2,near:.5,far:12});sun.shadow.radius=4;sun.shadow.bias=-.0008;sun.shadow.normalBias=.025;
 for(const x of[-2.6,.3,3])add(new T.PointLight('#fff8ea',.28,7,2),null,x,2.7,-.6,false);
 
 /* ---- room ---- */
@@ -313,35 +331,42 @@ scr.scale.x=Math.max(.02,G.c);scr.position.x=.47-(1-G.c)*.035;
 const hw=new T.Vector3();head.getWorldPosition(hw);
 drops.forEach((d,i)=>{const q=G.drops[i];d.visible=!!q;if(q)d.position.set(hw.x-q.x*.004,hw.y-q.y*.004,hw.z+.05)})}
 
-/* ---- coach ---- */
-const coachG=new T.Group();coachG.position.set(1.5,0,.3);scene.add(coachG);
-const skinC=M('#e8b48e',{roughness:.6}),pantsM=M('#1d2b6b',{roughness:.65}),jacketM=M('#f0561a',{roughness:.6}),capM=M('#15245e',{roughness:.6}),hairC=M('#d4973f',{roughness:.8});
-for(const s of[-1,1]){limb(.08,.06,pantsM,coachG)(V(s*.09,.92,0),V(s*.09,.49,.02));limb(.058,.042,pantsM,coachG)(V(s*.09,.49,.02),V(s*.09,.09,0));const sh=sph(1,shoeM,coachG,s*.09,.04,.05);sh.scale.set(.055,.04,.13)}
-const ct=add(new T.Mesh(new T.CylinderGeometry(.19,.165,.56,24),jacketM),coachG,0,1.15,0);ct.scale.set(1,1,.68);
-const hips=sph(.165,jacketM,coachG,0,.9,0);hips.scale.set(1,.45,.68);
-const shou=sph(.19,jacketM,coachG,0,1.42,0);shou.scale.set(1,.35,.68);
-box(.012,.54,.01,M('#9a3c12'),coachG,0,1.14,.128,false);
-const col=sph(.07,M('#f4f4f4'),coachG,0,1.47,.04);col.scale.set(1,.45,.9);
-limb(.06,.052,jacketM,coachG)(V(-.22,1.4,0),V(-.25,1.12,-.01));limb(.05,.043,jacketM,coachG)(V(-.25,1.12,-.01),V(-.24,.88,.02));sph(.042,skinC,coachG,-.24,.85,.02);
-limb(.06,.052,jacketM,coachG)(V(.22,1.4,0),V(.25,1.13,.06));limb(.05,.043,jacketM,coachG)(V(.25,1.13,.06),V(.13,1.17,.27));sph(.042,skinC,coachG,.12,1.17,.29);
-const clip=new T.Group();clip.position.set(.04,1.24,.3);clip.rotation.x=-.75;coachG.add(clip);box(.22,.3,.012,M('#7a5230'),clip);add(new T.Mesh(new T.PlaneGeometry(.18,.25),M('#ffffff',{map:certT})),clip,0,-.01,.007,false);box(.07,.03,.02,alu,clip,0,.15,.01);
-limb(.048,.046,skinC,coachG)(V(0,1.47,0),V(0,1.55,.01));
-const ch=new T.Group();ch.position.set(0,1.63,.01);coachG.add(ch);
-const cs=sph(.1,skinC,ch);cs.scale.set(.92,1.12,1);
-add(new T.Mesh(new T.SphereGeometry(.104,20,12),hairC),ch,0,.0,-.012).scale.set(.95,1.08,.98);
-add(new T.Mesh(new T.SphereGeometry(.108,24,12,0,Math.PI*2,0,Math.PI*.5),capM),ch,0,.03,0).scale.set(.96,1,1.02);
-const brim=add(new T.Mesh(new T.CylinderGeometry(.09,.09,.012,24,1,false,-Math.PI/2,Math.PI),capM),ch,0,.035,.06);brim.scale.set(1,1,1.3);
+/* ---- coaches: Hanna, Alex, Lawa ---- */
+let CO=null;
+function buildCoach(st){if(CO)scene.remove(CO.g);
+const g=new T.Group();g.position.set(1.5,0,.3);g.scale.setScalar(st.scale||1);scene.add(g);
+const skinC=M(st.skin,{roughness:.6}),pantsM=M(st.pants,{roughness:.65}),jacketM=M(st.jacket,{roughness:.6}),trimM=M(st.trim,{roughness:.6}),hairC=M(st.hair,{roughness:.8});
+for(const s of[-1,1]){limb(.08,.06,pantsM,g)(V(s*.09,.92,0),V(s*.09,.49,.02));limb(.058,.042,pantsM,g)(V(s*.09,.49,.02),V(s*.09,.09,0));const sh=sph(1,shoeM,g,s*.09,.04,.05);sh.scale.set(.055,.04,.13)}
+const ct=add(new T.Mesh(new T.CylinderGeometry(.19,.165,.56,24),jacketM),g,0,1.15,0);ct.scale.set(1,1,.68);
+sph(.165,jacketM,g,0,.9,0).scale.set(1,.45,.68);sph(.19,jacketM,g,0,1.42,0).scale.set(1,.35,.68);
+box(.014,.54,.01,trimM,g,0,1.14,.128,false);for(const s of[-1,1])box(.012,.5,.01,trimM,g,s*.17,1.15,.04,false);
+sph(.07,M('#f4f4f4'),g,0,1.47,.04).scale.set(1,.45,.9);
+limb(.06,.052,jacketM,g)(V(-.22,1.4,0),V(-.25,1.12,-.01));limb(.05,.043,jacketM,g)(V(-.25,1.12,-.01),V(-.24,.88,.02));sph(.042,skinC,g,-.24,.85,.02);
+limb(.06,.052,jacketM,g)(V(.22,1.4,0),V(.25,1.13,.06));limb(.05,.043,jacketM,g)(V(.25,1.13,.06),V(.13,1.17,.27));sph(.042,skinC,g,.12,1.17,.29);
+const clip=new T.Group();clip.position.set(.04,1.24,.3);clip.rotation.x=-.75;g.add(clip);box(.22,.3,.012,M('#7a5230'),clip);add(new T.Mesh(new T.PlaneGeometry(.18,.25),M('#ffffff',{map:certT})),clip,0,-.01,.007,false);box(.07,.03,.02,alu,clip,0,.15,.01);
+limb(.048,.046,skinC,g)(V(0,1.47,0),V(0,1.55,.01));
+const ch=new T.Group();ch.position.set(0,1.63,.01);g.add(ch);
+sph(.1,skinC,ch).scale.set(.92,1.12,1);
+if(st.hairStyle==='pony'){add(new T.Mesh(new T.SphereGeometry(.104,20,12),hairC),ch,0,0,-.012).scale.set(.95,1.08,.98)}
+else{const hc=add(new T.Mesh(new T.SphereGeometry(.106,22,12,0,Math.PI*2,0,Math.PI*.56),hairC),ch,0,.012,-.008);hc.rotation.x=-.25;hc.scale.set(.97,1.1,1.02)}
+if(st.hairStyle==='bun')sph(.05,hairC,ch,0,.1,-.08);
+if(st.cap){const cm=M(st.cap,{roughness:.6});add(new T.Mesh(new T.SphereGeometry(.108,24,12,0,Math.PI*2,0,Math.PI*.5),cm),ch,0,.03,0).scale.set(.96,1,1.02);
+add(new T.Mesh(new T.CylinderGeometry(.09,.09,.012,24,1,false,-Math.PI/2,Math.PI),cm),ch,0,.035,.06).scale.set(1,1,1.3)}
+if(st.band){const bd=add(new T.Mesh(new T.CylinderGeometry(.106,.106,.025,24,1,true),M(st.band,{side:T.DoubleSide})),ch,0,.05,0);bd.scale.set(.95,1,1.02)}
 const cn=add(new T.Mesh(new T.ConeGeometry(.018,.045,10),skinC),ch,0,-.01,.105);cn.rotation.x=Math.PI/2;
-for(const x of[-.036,.036]){sph(.013,B('#2a1c10'),ch,x,.012,.088);box(.032,.006,.01,M('#7a5426'),ch,x,.04,.09,false)}
-const lips=box(.04,.012,.012,M('#c9475a'),ch,0,-.055,.09,false);const cmouth=sph(.02,B('#4a1218'),ch,0,-.055,.088);cmouth.visible=false;
+for(const x of[-.036,.036]){sph(.013,B('#2a1c10'),ch,x,.012,.088);box(.032,.006,.01,M(st.hair),ch,x,.04,.09,false)}
+if(st.glasses){const fm=M('#111214',{roughness:.3});for(const x of[-.036,.036])add(new T.Mesh(new T.TorusGeometry(.022,.004,8,20),fm),ch,x,.012,.1);box(.02,.004,.004,fm,ch,0,.014,.105,false)}
+if(st.shades){const sm=M('#050506',{roughness:.15,metalness:.6});box(.078,.03,.012,sm,ch,-.032,.014,.1,false);box(.078,.03,.012,sm,ch,.032,.014,.1,false).position.x=.04;box(.18,.008,.01,sm,ch,0,.026,.095,false)}
+const lips=box(.04,.012,.012,M('#b9405a'),ch,0,-.055,.09,false);const cmouth=sph(.02,B('#4a1218'),ch,0,-.055,.088);cmouth.visible=false;
 for(const s of[-1,1]){const e=sph(.02,skinC,ch,s*.098,0,-.005);e.scale.set(.4,1,.7);sph(.008,M('#ffd23f',{metalness:.8,roughness:.2}),ch,s*.1,-.03,-.005)}
 const eye=new T.Object3D();eye.position.set(0,.01,.1);ch.add(eye);
-const tail=[limb(.04,.033,hairC,coachG),limb(.033,.02,hairC,coachG)];sph(.025,capM,coachG,0,1.68,-.1);
-const whis=box(.05,.025,.025,alu,coachG,.03,1.3,.14);limb(.003,.003,M('#222'),coachG)(V(0,1.47,.06),V(.03,1.31,.14));
-function poseCoach(){const th=G.face*Math.PI/2;coachG.rotation.y=th;
-const sw=Math.sin(performance.now()/260)*.03+Math.sin(th)*-.06;
-const p0=V(0,1.68,-.11),p1=V(sw*.5,1.52,-.17),p2=V(sw,1.36,-.15);tail[0](p0,p1);tail[1](p1,p2);
-const shout=!!(G.bubble&&G.flash>0);cmouth.visible=shout;lips.visible=!shout}
+let tail=null;if(st.hairStyle==='pony'){tail=[limb(.04,.033,hairC,g),limb(.033,.02,hairC,g)];sph(.025,M(st.cap||st.hair),g,0,1.68,-.1)}
+box(.05,.025,.025,alu,g,.03,1.3,.14);limb(.003,.003,M('#222222'),g)(V(0,1.47,.06),V(.03,1.31,.14));
+CO={g,eye,tail,cmouth,lips}}
+buildCoach(LEVELS[0]);
+function poseCoach(){const th=G.face*Math.PI/2;CO.g.rotation.y=th;
+if(CO.tail){const sw=Math.sin(performance.now()/260)*.03+Math.sin(th)*-.06;const p0=V(0,1.68,-.11),p1=V(sw*.5,1.52,-.17),p2=V(sw,1.36,-.15);CO.tail[0](p0,p1);CO.tail[1](p1,p2)}
+const shout=!!(G.bubble&&G.flash>0);CO.cmouth.visible=shout;CO.lips.visible=!shout}
 
 /* ---- sight cone ---- */
 const coneG=new T.ConeGeometry(1,1,32,1,true);coneG.translate(0,-.5,0);
@@ -349,13 +374,13 @@ const coneM=new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.1
 const coneMesh=new T.Mesh(coneG,coneM);scene.add(coneMesh);
 const NY=new T.Vector3(0,-1,0),ew=new T.Vector3(),tw=new T.Vector3();
 function poseCone(){const on=G.face<-.6&&G.mode!=='menu'&&G.mode!=='over';coneMesh.visible=on;if(!on)return;
-eye.getWorldPosition(ew);tw.set(rider.position.x+.05,1.2,rider.position.z);_v.subVectors(tw,ew);const L=_v.length();
+CO.eye.getWorldPosition(ew);tw.set(rider.position.x+.05,1.2,rider.position.z);_v.subVectors(tw,ew);const L=_v.length();
 coneMesh.position.copy(ew);coneMesh.scale.set(.55,L,.55);coneMesh.quaternion.setFromUnitVectors(NY,_v.normalize());coneM.color.set(G.bad?'#ff4d5e':'#ffd23f')}
 
 /* ---- HTML overlays: speech bubble, countdown, flash ---- */
 const bub=$('bub'),cdEl=$('cd'),fl=$('fl'),bw=new T.Vector3();
 function overlay(){const b=G.bubble;
-if(b){coachG.getWorldPosition(bw);bw.y=2.08;bw.project(cam);bub.style.left=((bw.x+1)/2*100)+'%';bub.style.top=((1-bw.y)/2*100)+'%';if(bub.textContent!==b.text)bub.textContent=b.text;bub.className=G.flash>0?'hot':''}else if(bub.textContent)bub.textContent='';
+if(b){CO.g.getWorldPosition(bw);bw.y=2.1;bw.project(cam);bub.style.left=((bw.x+1)/2*100)+'%';bub.style.top=((1-bw.y)/2*100)+'%';if(bub.textContent!==b.text)bub.textContent=b.text;bub.className=G.flash>0?'hot':''}else if(bub.textContent)bub.textContent='';
 fl.style.opacity=(G.flash*.25).toFixed(3);
 const t=G.mode==='count'?String(Math.ceil(G.cd)):'';if(cdEl.dataset.t!==t){cdEl.dataset.t=t;cdEl.innerHTML=t?'<b>'+t+'</b><span>Warm up — start tapping!</span>':''}}
 
@@ -371,7 +396,8 @@ const k=G.ph.k;let txt='',cls='';
 if(G.mode==='count')txt='Get ready';
 else if(G.mode==='play'){if(k==='watch'){txt='Watching — pedal!';cls='watch'}else if(k==='away'){txt='Looking away — rest';cls='rest'}else if(k==='toWatch'){txt='Turning around…';cls='watch'}else txt='Turning away…'}
 const s=Math.floor(G.score)+'|'+G.strikes+'|'+txt+'|'+cls;
-if(s!==lastHud){lastHud=s;$('sc').textContent=Math.floor(G.score);$('st').textContent='●'.repeat(G.strikes)+'○'.repeat(Math.max(0,3-G.strikes));chip.textContent=txt;chip.className=cls}}
+if(s!==lastHud){lastHud=s;$('sc').textContent=Math.floor(G.score);$('st').textContent='●'.repeat(G.strikes)+'○'.repeat(Math.max(0,3-G.strikes));chip.textContent=txt;chip.className=cls}
+const L=LEVELS[G.lv],lt=G.mode==='play'||G.mode==='count'?'Level '+(G.lv+1)+' · '+L.name+' · '+Math.max(0,Math.ceil(L.dur-G.lt))+'s':'';if($('lvl').textContent!==lt)$('lvl').textContent=lt}
 
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();hud();requestAnimationFrame(frame)}
