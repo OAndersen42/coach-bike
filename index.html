@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach is watching</title>
-<meta name="claude:search" content="A reaction game where you ride a stationary gym bike by tapping the spacebar while a coach stands watching. When the coach looks at you, pedal hard; when they turn away, stop and rest, or you get a strike. 3D indoor cycling training room scene with a fixed camera with a rider in a blue, white and red club jersey with a turning coach, a sight cone, cadence and patience meters. Three levels with coaches Hanna, Alex and the final boss Lawa. Similar to red light, green light.">
+<meta name="claude:search" content="A reaction game where you ride a stationary gym bike by tapping the spacebar while a coach stands watching. When the coach looks at you, pedal hard; when they turn away, stop and rest, or you get a strike. 3D indoor cycling training room scene with a fixed camera with a rider in a blue, white and red club jersey with a turning coach, a sight cone, cadence and patience meters. Three levels with coaches Hanna, Alex and the final boss Lawa, an older man in a black polo shirt. Similar to red light, green light.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -108,12 +108,12 @@ const TOUCH=matchMedia('(pointer:coarse)').matches,ADD=TOUCH?.2:.155,PAT=TOUCH?1
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const LEVELS=[
-{name:'Hanna',dur:40,d0:0,d1:.45,pat:1.15,intro:'Kör!',done:'Bra jobbat!',tag:'The warm-up coach. Fair, but she notices everything.',
+{name:'Hanna',dur:30,d0:0,d1:.45,pat:1.15,intro:'Kör!',done:'Bra jobbat!',tag:'The warm-up coach. Fair, but she notices everything.',
  skin:'#e8b48e',hair:'#d4973f',hairStyle:'pony',cap:'#15245e',jacket:'#f0561a',trim:'#9a3c12',pants:'#1d2b6b'},
-{name:'Alex',dur:50,d0:.35,d1:.8,pat:1,intro:'Nu kör vi!',done:'Snyggt, du klarade mig!',tag:'Turns faster and gives you shorter rests. Keep your eyes on those glasses.',
+{name:'Alex',dur:40,d0:.35,d1:.8,pat:1,intro:'Nu kör vi!',done:'Snyggt, du klarade mig!',tag:'Turns faster and gives you shorter rests. Keep your eyes on those glasses.',
  skin:'#c98f6a',hair:'#2b1d14',hairStyle:'short',jacket:'#1f8a9a',trim:'#0f4f59',pants:'#222428',glasses:true},
-{name:'Lawa',dur:60,d0:.75,d1:1.15,pat:.82,intro:'Nu blir det allvar!',done:'Okej… du är bra.',tag:'The final boss. Lightning turns, short rests and almost no patience.',
- skin:'#a8714f',hair:'#140e0a',hairStyle:'bun',jacket:'#18191c',trim:'#d6262e',pants:'#18191c',shades:true,band:'#d6262e',scale:1.06}];
+{name:'Lawa',dur:50,d0:.75,d1:1.15,pat:.82,intro:'Nu blir det allvar!',done:'Okej… du är bra.',tag:'The final boss. Lightning turns, short rests and almost no patience.',
+ skin:'#d6a07c',hair:'#b4b4ae',hairStyle:'bald',jacket:'#141517',trim:'#26282c',pants:'#2b2d33',polo:true,mustache:true,lips:'#a86a5a',scale:1.06}];
 const hints=['Trampa!','Snabbare!','Kom igen!','Ingen latmask!'];
 const lazy=['Jag såg det där!','Du ska inte mygla!','Sover du, eller?','Inget mygel här!'];
 const busy=['Jag hör hjulet!','Vila, sa jag!','Mygla inte!','Du ska inte mygla!'];
@@ -339,15 +339,21 @@ const skinC=M(st.skin,{roughness:.6}),pantsM=M(st.pants,{roughness:.65}),jacketM
 for(const s of[-1,1]){limb(.08,.06,pantsM,g)(V(s*.09,.92,0),V(s*.09,.49,.02));limb(.058,.042,pantsM,g)(V(s*.09,.49,.02),V(s*.09,.09,0));const sh=sph(1,shoeM,g,s*.09,.04,.05);sh.scale.set(.055,.04,.13)}
 const ct=add(new T.Mesh(new T.CylinderGeometry(.19,.165,.56,24),jacketM),g,0,1.15,0);ct.scale.set(1,1,.68);
 sph(.165,jacketM,g,0,.9,0).scale.set(1,.45,.68);sph(.19,jacketM,g,0,1.42,0).scale.set(1,.35,.68);
-box(.014,.54,.01,trimM,g,0,1.14,.128,false);for(const s of[-1,1])box(.012,.5,.01,trimM,g,s*.17,1.15,.04,false);
-sph(.07,M('#f4f4f4'),g,0,1.47,.04).scale.set(1,.45,.9);
-limb(.06,.052,jacketM,g)(V(-.22,1.4,0),V(-.25,1.12,-.01));limb(.05,.043,jacketM,g)(V(-.25,1.12,-.01),V(-.24,.88,.02));sph(.042,skinC,g,-.24,.85,.02);
-limb(.06,.052,jacketM,g)(V(.22,1.4,0),V(.25,1.13,.06));limb(.05,.043,jacketM,g)(V(.25,1.13,.06),V(.13,1.17,.27));sph(.042,skinC,g,.12,1.17,.29);
+if(st.polo){box(.03,.14,.01,trimM,g,0,1.38,.13,false);for(const y of[1.42,1.36])sph(.007,M('#3a3c40'),g,0,y,.137);
+for(const s of[-1,1]){const cl=box(.09,.035,.05,jacketM,g,s*.05,1.47,.08);cl.rotation.set(-.5,0,s*.35)}}
+else{box(.014,.54,.01,trimM,g,0,1.14,.128,false);for(const s of[-1,1])box(.012,.5,.01,trimM,g,s*.17,1.15,.04,false);
+sph(.07,M('#f4f4f4'),g,0,1.47,.04).scale.set(1,.45,.9)}
+const upM=st.polo?skinC:jacketM;
+limb(.05,.045,upM,g)(V(-.22,1.4,0),V(-.25,1.12,-.01));limb(.045,.038,upM,g)(V(-.25,1.12,-.01),V(-.24,.88,.02));sph(.042,skinC,g,-.24,.85,.02);
+limb(.05,.045,upM,g)(V(.22,1.4,0),V(.25,1.13,.06));limb(.045,.038,upM,g)(V(.25,1.13,.06),V(.13,1.17,.27));sph(.042,skinC,g,.12,1.17,.29);
+if(st.polo)for(const s of[-1,1])limb(.066,.06,jacketM,g)(V(s*.22,1.41,0),V(s*.235,1.27,s>0?.02:0));
+else{limb(.06,.052,jacketM,g)(V(-.22,1.4,0),V(-.25,1.12,-.01));limb(.05,.043,jacketM,g)(V(-.25,1.12,-.01),V(-.24,.88,.02));limb(.06,.052,jacketM,g)(V(.22,1.4,0),V(.25,1.13,.06));limb(.05,.043,jacketM,g)(V(.25,1.13,.06),V(.13,1.17,.27))}
 const clip=new T.Group();clip.position.set(.04,1.24,.3);clip.rotation.x=-.75;g.add(clip);box(.22,.3,.012,M('#7a5230'),clip);add(new T.Mesh(new T.PlaneGeometry(.18,.25),M('#ffffff',{map:certT})),clip,0,-.01,.007,false);box(.07,.03,.02,alu,clip,0,.15,.01);
 limb(.048,.046,skinC,g)(V(0,1.47,0),V(0,1.55,.01));
 const ch=new T.Group();ch.position.set(0,1.63,.01);g.add(ch);
 sph(.1,skinC,ch).scale.set(.92,1.12,1);
 if(st.hairStyle==='pony'){add(new T.Mesh(new T.SphereGeometry(.104,20,12),hairC),ch,0,0,-.012).scale.set(.95,1.08,.98)}
+else if(st.hairStyle==='bald'){const hr=add(new T.Mesh(new T.SphereGeometry(.106,24,8,Math.PI*.78,Math.PI*1.44,Math.PI*.3,Math.PI*.15),M(st.hair,{roughness:.9,side:T.DoubleSide})),ch,0,0,-.004);hr.scale.set(.96,1.12,1.02)}
 else{const hc=add(new T.Mesh(new T.SphereGeometry(.106,22,12,0,Math.PI*2,0,Math.PI*.56),hairC),ch,0,.012,-.008);hc.rotation.x=-.25;hc.scale.set(.97,1.1,1.02)}
 if(st.hairStyle==='bun')sph(.05,hairC,ch,0,.1,-.08);
 if(st.cap){const cm=M(st.cap,{roughness:.6});add(new T.Mesh(new T.SphereGeometry(.108,24,12,0,Math.PI*2,0,Math.PI*.5),cm),ch,0,.03,0).scale.set(.96,1,1.02);
@@ -357,8 +363,9 @@ const cn=add(new T.Mesh(new T.ConeGeometry(.018,.045,10),skinC),ch,0,-.01,.105);
 for(const x of[-.036,.036]){sph(.013,B('#2a1c10'),ch,x,.012,.088);box(.032,.006,.01,M(st.hair),ch,x,.04,.09,false)}
 if(st.glasses){const fm=M('#111214',{roughness:.3});for(const x of[-.036,.036])add(new T.Mesh(new T.TorusGeometry(.022,.004,8,20),fm),ch,x,.012,.1);box(.02,.004,.004,fm,ch,0,.014,.105,false)}
 if(st.shades){const sm=M('#050506',{roughness:.15,metalness:.6});box(.078,.03,.012,sm,ch,-.032,.014,.1,false);box(.078,.03,.012,sm,ch,.032,.014,.1,false).position.x=.04;box(.18,.008,.01,sm,ch,0,.026,.095,false)}
-const lips=box(.04,.012,.012,M('#b9405a'),ch,0,-.055,.09,false);const cmouth=sph(.02,B('#4a1218'),ch,0,-.055,.088);cmouth.visible=false;
-for(const s of[-1,1]){const e=sph(.02,skinC,ch,s*.098,0,-.005);e.scale.set(.4,1,.7);sph(.008,M('#ffd23f',{metalness:.8,roughness:.2}),ch,s*.1,-.03,-.005)}
+if(st.mustache){const mu=box(.065,.016,.022,M(st.hair,{roughness:.9}),ch,0,-.037,.098,false);mu.rotation.x=-.2}
+const lips=box(.04,.012,.012,M(st.lips||'#b9405a'),ch,0,-.055,.09,false);const cmouth=sph(.02,B('#4a1218'),ch,0,-.055,.088);cmouth.visible=false;
+for(const s of[-1,1]){const e=sph(.02,skinC,ch,s*.098,0,-.005);e.scale.set(.4,1,.7);if(!st.polo)sph(.008,M('#ffd23f',{metalness:.8,roughness:.2}),ch,s*.1,-.03,-.005)}
 const eye=new T.Object3D();eye.position.set(0,.01,.1);ch.add(eye);
 let tail=null;if(st.hairStyle==='pony'){tail=[limb(.04,.033,hairC,g),limb(.033,.02,hairC,g)];sph(.025,M(st.cap||st.hair),g,0,1.68,-.1)}
 box(.05,.025,.025,alu,g,.03,1.3,.14);limb(.003,.003,M('#222222'),g)(V(0,1.47,.06),V(.03,1.31,.14));
