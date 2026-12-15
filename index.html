@@ -108,11 +108,11 @@ const TOUCH=matchMedia('(pointer:coarse)').matches,ADD=TOUCH?.2:.155,PAT=TOUCH?1
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const LEVELS=[
-{name:'Hanna',dur:30,d0:0,d1:.45,pat:1.15,intro:'Kör!',done:'Bra jobbat!',tag:'The warm-up coach. Fair, but she notices everything.',
+{name:'Hanna',dur:20,d0:0,d1:.45,pat:1.15,intro:'Kör!',done:'Bra jobbat!',tag:'The warm-up coach. Fair, but she notices everything.',
  skin:'#e8b48e',hair:'#d4973f',hairStyle:'pony',cap:'#15245e',jacket:'#f0561a',trim:'#9a3c12',pants:'#1d2b6b'},
-{name:'Alex',dur:40,d0:.35,d1:.8,pat:1,intro:'Nu kör vi!',done:'Snyggt, du klarade mig!',tag:'Turns faster and gives you shorter rests. Keep your eyes on those glasses.',
+{name:'Alex',dur:30,d0:.35,d1:.8,pat:1,intro:'Nu kör vi!',done:'Snyggt, du klarade mig!',tag:'Turns faster and gives you shorter rests. Keep your eyes on those glasses.',
  skin:'#c98f6a',hair:'#2b1d14',hairStyle:'short',jacket:'#1f8a9a',trim:'#0f4f59',pants:'#222428',glasses:true},
-{name:'Lawa',dur:50,d0:.75,d1:1.15,pat:.82,intro:'Nu blir det allvar!',done:'Okej… du är bra.',tag:'The final boss. Lightning turns, short rests and almost no patience.',
+{name:'Lawa',dur:40,d0:.75,d1:1.15,pat:.82,intro:'Nu blir det allvar!',done:'Okej… du är bra.',tag:'The final boss. Lightning turns, short rests and almost no patience.',
  skin:'#d6a07c',hair:'#b9b9b4',hairStyle:'short',jacket:'#141517',trim:'#26282c',pants:'#2b2d33',polo:true,mustache:true,lips:'#a86a5a',scale:1.06}];
 const hints=['Trampa!','Snabbare!','Kom igen!','Ingen latmask!'];
 const lazy=['Jag såg det där!','Du ska inte mygla!','Sover du, eller?','Inget mygel här!'];
